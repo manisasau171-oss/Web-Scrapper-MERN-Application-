@@ -4,7 +4,7 @@ projects:
       - name: Production
         services:
           - type: web
-            name: webscraper-mern
+            name: Web_Scraper_Backend
             runtime: node
             region: singapore
             plan: free
