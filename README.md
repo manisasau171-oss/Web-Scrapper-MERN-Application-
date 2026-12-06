@@ -13,7 +13,7 @@ npm ci
 npm ci --prefix backend
 ```
 
-The API reads `backend/.env`. If you already have a working file, keep it. For a fresh setup, copy `backend/.env.example` to `backend/.env`, set `MONGODB_URI` to your local MongoDB or Atlas connection string, and set `JWT_SECRET` to a random value. Generate one with:
+The API reads `backend/.env`. For a fresh setup, create that file with `MONGODB_URI` set to your local MongoDB or Atlas connection string and `JWT_SECRET` set to a random value. Generate the secret with:
 
 ```powershell
 node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
