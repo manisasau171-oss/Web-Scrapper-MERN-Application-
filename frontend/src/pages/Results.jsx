@@ -107,6 +107,10 @@ if (error) {
   const sortedProducts = [...products];
   if (sort === "name") {
     sortedProducts.sort((a, b) => a.name.localeCompare(b.name));
+  } else if (sort === "category") {
+    sortedProducts.sort((a, b) =>
+      (a.category || "").localeCompare(b.category || "") || a.name.localeCompare(b.name)
+    );
   } else if (sort !== "default") {
     sortedProducts.sort(byPrice(sort));
   }
@@ -205,9 +209,17 @@ if (error) {
                     <option value="low">Price: Low to High</option>
                     <option value="high">Price: High to Low</option>
                     <option value="name">Name: A to Z</option>
+                    {products.some((product) => product.category) && (
+                      <option value="category">Category: A to Z</option>
+                    )}
                   </select>
                 </label>
               </div>
+              {record.productCategories?.length > 0 && (
+                <p className="products-note">
+                  From public store listings for {record.productCategories.join(", ")}.
+                </p>
+              )}
               <div className="product-grid">
                 {sortedProducts.map((p, i) => (
                   <article className="product-card" key={p.name + i}>

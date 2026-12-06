@@ -60,6 +60,11 @@ const scrapedDataSchema = new mongoose.Schema(
       }
     ],
 
+    productCategories: {
+      type: [String],
+      default: undefined
+    },
+
     scrapedAt: {
       type: Date,
       default: Date.now

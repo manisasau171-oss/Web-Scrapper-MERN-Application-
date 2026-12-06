@@ -28,6 +28,7 @@ export const scrapeAndSave = async (req, res) => {
       headings: scrapedResult.headings,
       links: scrapedResult.links,
       products: scrapedResult.products,
+      productCategories: scrapedResult.productCategories,
       scrapedAt: scrapedResult.scrapedAt
     });
 

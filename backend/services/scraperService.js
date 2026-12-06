@@ -107,7 +107,7 @@ const validatePublicUrl = async (inputUrl) => {
   return parsedUrl.toString();
 };
 
-const scrapeWebsite = async (inputUrl) => {
+const scrapePage = async (inputUrl) => {
   const url = await validatePublicUrl(inputUrl);
 
   let response;
@@ -231,4 +231,58 @@ export function extractPage($, url) {
   };
 }
 
-export default scrapeWebsite;
+const storefronts = {
+  "amazon.in": { name: "Amazon India", listing: "https://www.amazon.in/s?k=" },
+  "flipkart.com": { name: "Flipkart", listing: "https://www.flipkart.com/search?q=" }
+};
+const categories = [
+  { name: "Headphones", query: "headphones" },
+  { name: "Books", query: "books" },
+  { name: "Backpacks", query: "backpacks" }
+];
+
+export default async function scrapeWebsite(inputUrl) {
+  const page = URL.parse(inputUrl);
+  const host = page?.hostname.replace(/^www\./, "");
+  if (page?.pathname !== "/" || page.search || !Object.hasOwn(storefronts, host)) {
+    return scrapePage(inputUrl);
+  }
+
+  const url = await validatePublicUrl(inputUrl);
+  const store = storefronts[host];
+  const [homepage, ...listings] = await Promise.allSettled([
+    scrapePage(url),
+    ...categories.map(({ query }) => scrapePage(store.listing + encodeURIComponent(query)))
+  ]);
+  const products = new Map();
+  const productCategories = [];
+  for (const [index, listing] of listings.entries()) {
+    if (listing.status !== "fulfilled") continue;
+    const category = categories[index].name;
+    // Prefer products with an actual price when choosing the category sample.
+    const items = listing.value.products;
+    const selected = [...items.filter((item) => item.price), ...items.filter((item) => !item.price)];
+    let added = 0;
+    for (const item of selected) {
+      const key = item.name.toLowerCase();
+      if (products.has(key)) continue;
+      products.set(key, { ...item, category });
+      added += 1;
+      if (added === 10) break;
+    }
+    if (added) productCategories.push(category);
+  }
+
+  if (!products.size) {
+    if (homepage.status === "fulfilled") return homepage.value;
+    throw homepage.reason;
+  }
+
+  return {
+    ...(homepage.status === "fulfilled" ? homepage.value : {
+      url, title: store.name, headings: [], links: [], scrapedAt: new Date()
+    }),
+    products: [...products.values()],
+    productCategories
+  };
+}

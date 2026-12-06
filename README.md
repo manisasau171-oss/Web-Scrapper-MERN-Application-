@@ -35,7 +35,7 @@ npm run test:smoke
 
 The smoke test uses the configured MongoDB connection and the public Books to Scrape demo at `https://books.toscrape.com/`. It registers two temporary users, logs in, fetches the live page, verifies MongoDB insertion, reads and deletes the record, and checks that the second account cannot read or delete it. It cleans up the temporary users and their records.
 
-To try the workflow manually, register and select the **books.toscrape.com** sample on Home. Check headings, links and products, including price sorting. Refresh the result, open the same record from History and delete it using the confirmation dialog. The scraper processes one public HTML page per request. Some sites reject automated requests or require client-side JavaScript to render their content.
+To try the workflow manually, register and select the **books.toscrape.com** sample on Home. Check headings, links and products, including price sorting. Refresh the result, open the same record from History and delete it using the confirmation dialog. The Amazon India and Flipkart homepage samples also collect products from public listings for headphones, books and backpacks. Other URLs are scraped as individual pages. Some sites reject automated requests or require client-side JavaScript to render their content.
 
 ## Deploy on Render and Atlas
 
