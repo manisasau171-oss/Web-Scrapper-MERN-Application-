@@ -4,6 +4,7 @@ import dns from "node:dns/promises";
 import ipaddr from "ipaddr.js";
 import http from "node:http";
 import https from "node:https";
+import { extractProducts } from "./productExtractor.js";
 
 const cleanText = (value) =>
   String(value ?? "").replace(/\s+/g, " ").trim().slice(0, 1000);
@@ -157,48 +158,7 @@ const scrapeWebsite = async (inputUrl) => {
 
 export function extractPage($, url) {
 
-  const structuredProducts = [];
-
-const extractStructuredProducts = (data) => {
-  if (!data || typeof data !== "object") return;
-
-  if (Array.isArray(data)) {
-    data.forEach(extractStructuredProducts);
-    return;
-  }
-
-  const types = Array.isArray(data["@type"])
-    ? data["@type"]
-    : [data["@type"]];
-
-  if (types.includes("Product") && data.name) {
-    const offer = Array.isArray(data.offers)
-      ? data.offers[0]
-      : data.offers;
-
-    structuredProducts.push({
-      name: cleanText(data.name),
-      price: cleanText(
-        `${offer?.priceCurrency || ""} ${
-          offer?.price ?? offer?.lowPrice ?? ""
-        }`
-      ),
-      category: cleanText(data.category),
-      rating: cleanText(data.aggregateRating?.ratingValue)
-    });
-  }
-
-  Object.values(data).forEach(extractStructuredProducts);
-};
-
-$('script[type="application/ld+json"]').each((index, element) => {
-  try {
-    const data = JSON.parse($(element).text());
-    extractStructuredProducts(data);
-  } catch {
-    // Ignore invalid JSON-LD data.
-  }
-});
+  const products = extractProducts($, url);
 
   // Remove elements that usually do not contain useful page content.
   $("script, style, noscript, iframe, svg").remove();
@@ -255,105 +215,11 @@ $('script[type="application/ld+json"]').each((index, element) => {
     }
   });
 
-  const products = [];
-const seenProducts = new Set();
-
-for (const product of structuredProducts) {
-  if (products.length >= 50) break;
-
-  const uniqueKey = `${product.name}-${product.price}`;
-
-  if (!product.name || seenProducts.has(uniqueKey)) {
-    continue;
-  }
-
-  seenProducts.add(uniqueKey);
-  products.push(product);
-}
-
-  const productElements = $(
-    ' [data-product], article[class*="product"], ' +
-    'li[class*="product"], div[class*="product"]'
-  );
-
-  productElements.each((index, element) => {
-    if (products.length >= 50) return false;
-
-    const product = $(element);
-
-    const name = cleanText(
-  product.find("h3 a[title]").first().attr("title") ||
-  product.find('[itemprop="name"]').first().attr("content") ||
-  product.find('[itemprop="name"]').first().text() ||
-  product.find(
-    '[class*="title"], [class*="name"], h2, h3, h4'
-  ).first().text()
-);
-
-    const price = cleanText(
-  product.find('[itemprop="price"]').first().attr("content") ||
-  product.attr("data-price") ||
-  product.find("[data-price]").first().attr("data-price") ||
-  product.find(".price_color").first().text() ||
-  product.find('[itemprop="price"]').first().text() ||
-  product.find('[class*="price"]').first().text()
-);
-
-    const category = cleanText(
-      product.attr("data-category") ||
-      product.find('[class*="category"]').first().text()
+  if (title === "Untitled Page" && !headings.length && !links.length && !products.length) {
+    throw new ScrapeError(
+      "No page data was returned. Try a public product listing or a product detail URL."
     );
-
-    const ratingElement = product.find(".star-rating").first();
-
-const ratingMap = {
-  One: "1",
-  Two: "2",
-  Three: "3",
-  Four: "4",
-  Five: "5"
-};
-
-const ratingClass = (ratingElement.attr("class") || "")
-  .split(/\s+/)
-  .find((value) => ratingMap[value]);
-
-const rating = cleanText(
-  product.find('[itemprop="ratingValue"]').first().attr("content") ||
-  product.find('[itemprop="ratingValue"]').first().text() ||
-  product.attr("data-rating") ||
-  product.find("[data-rating]").first().attr("data-rating") ||
-  ratingMap[ratingClass] ||
-  product.find('[class*="rating"]').first().text()
-);
-
-    if (!name) return;
-
-    const uniqueKey = `${name}-${price}`;
-
-    if (seenProducts.has(uniqueKey)) return;
-
-    seenProducts.add(uniqueKey);
-
-    products.push({
-      name,
-      price,
-      category,
-      rating
-    });
-  });
-
-// Detect empty or unusable scraped results
-if (
-  title === "Untitled Page" &&
-  headings.length === 0 &&
-  links.length === 0 &&
-  products.length === 0
-) {
-  throw new ScrapeError(
-    "No useful data could be extracted. The website may block automated scraping or require JavaScript."
-  );
-}
+  }
 
   return {
     url,

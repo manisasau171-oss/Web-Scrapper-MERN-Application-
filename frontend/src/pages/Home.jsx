@@ -6,8 +6,8 @@ import HeroArt from "../components/HeroArt.jsx";
 
 const SAMPLES = [
   { label: "example.com", url: "https://www.example.com" },
-  { label: "amazon.in", url: "https://www.amazon.in" },
-  { label: "flipkart.com", url: "https://www.flipkart.com" },
+  { label: "Amazon headphones", url: "https://www.amazon.in/s?k=headphones" },
+  { label: "Flipkart headphones", url: "https://www.flipkart.com/search?q=headphones" },
   { label: "wikipedia.org", url: "https://www.wikipedia.org" },
   { label: "books.toscrape.com", url: "https://books.toscrape.com" },
 ];

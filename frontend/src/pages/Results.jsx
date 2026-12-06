@@ -87,11 +87,15 @@ if (error) {
   }
 
   // Older records stored products as plain strings; normalise them.
-  const products = record.products.map((p) => (typeof p === "string" ? { name: p } : p));
+  const products = (record.products || []).map((p) => (typeof p === "string" ? { name: p } : p));
   // Numeric value of a price string (null when no price is listed).
   const priceOf = (p) => {
-    const n = parseFloat(String(p.price || "").replace(/[^\d.]/g, ""));
-    return Number.isFinite(n) ? n : null;
+    const amount = String(p.price || "").match(/\d+(?:[,.\s]\d+)*/)?.[0];
+    if (!amount) return null;
+    const decimal = amount.match(/[,.](\d{1,2})$/);
+    return decimal
+      ? Number(amount.slice(0, decimal.index).replace(/\D/g, "") + "." + decimal[1])
+      : Number(amount.replace(/\D/g, ""));
   };
   const byPrice = (dir) => (a, b) => {
     const x = priceOf(a), y = priceOf(b);
@@ -100,7 +104,12 @@ if (error) {
     if (y === null) return -1;
     return dir === "low" ? x - y : y - x;
   };
-  const sortedProducts = sort === "default" ? products : [...products].sort(byPrice(sort));
+  const sortedProducts = [...products];
+  if (sort === "name") {
+    sortedProducts.sort((a, b) => a.name.localeCompare(b.name));
+  } else if (sort !== "default") {
+    sortedProducts.sort(byPrice(sort));
+  }
 
   const tabs = [
     { key: "headings", label: "Headings", count: record.headings.length },
@@ -180,7 +189,7 @@ if (error) {
         )}
         {tab === "products" && (
           products.length === 0 ? (
-            <p className="empty">No products were found on this page.</p>
+            <p className="empty">No product details were available in this page’s HTML. Try a product listing or a product detail URL.</p>
           ) : (
             <>
               <div className="products-bar">
@@ -195,6 +204,7 @@ if (error) {
                     <option value="default">Default</option>
                     <option value="low">Price: Low to High</option>
                     <option value="high">Price: High to Low</option>
+                    <option value="name">Name: A to Z</option>
                   </select>
                 </label>
               </div>

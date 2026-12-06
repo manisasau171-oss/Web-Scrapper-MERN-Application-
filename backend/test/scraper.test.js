@@ -40,6 +40,40 @@ test("rejects unsupported and private scrape destinations", async () => {
   }
 });
 
+test("extracts Amazon listings and skips crossed-out prices and navigation links", () => {
+  const page = extractPage(load(`
+    <div data-component-type="s-search-result" data-asin="B012345678">
+      <h2><a href="/Headphones/dp/B012345678?ref=search">Wireless headphones</a></h2>
+      <span class="a-price a-text-price"><span class="a-offscreen">₹1,599</span></span>
+      <span class="a-price"><span class="a-offscreen">₹599</span></span>
+      <span class="a-icon-alt">4.2 out of 5 stars</span>
+      <a href="/Headphones/dp/B012345678?ref=rating">(1K)</a>
+    </div>
+    <a href="/s?k=electronics">Browse electronics</a>
+  `), "https://www.amazon.in/s?k=headphones");
+  assert.deepEqual(page.products, [
+    { name: "Wireless headphones", price: "₹599", category: "", rating: "4.2" }
+  ]);
+});
+
+test("combines Flipkart product links with card prices and preserves unpriced entries", () => {
+  const page = extractPage(load(`
+    <div data-id="HEADPHONES">
+      <a href="/headphones/p/itm123?pid=HEADPHONES" title="Studio headphones">Studio...</a>
+      <a href="/headphones/p/itm123?pid=HEADPHONES&amp;ref=price">
+        <div class="hZ3P6w">₹699</div><div>₹2,999</div>
+      </a>
+      <div class="XQDdHH">4.1</div>
+    </div>
+    <a href="/case/p/itm456?pid=CASE">Earbud case</a>
+    <a href="/headphones/pr?sid=0pm">All headphones</a>
+  `), "https://www.flipkart.com/search?q=headphones");
+  assert.deepEqual(page.products, [
+    { name: "Studio headphones", price: "₹699", category: "", rating: "4.1" },
+    { name: "Earbud case", price: "", category: "", rating: "" }
+  ]);
+});
+
 test("validates user and scrape records before storage", async () => {
   const user = new User({ name: "  ", email: "invalid", password: "short" });
   await assert.rejects(user.validate(), (error) => {
