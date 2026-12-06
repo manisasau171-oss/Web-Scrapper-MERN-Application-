@@ -1,20 +1,27 @@
-import { useState, useEffect } from "react";
-import { Link, useParams } from "react-router-dom";
-import { getScrapedDataById } from "../services/scraper.js";
+import { useState, useEffect, useRef } from "react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { getScrapedDataById, scrapeWebsite } from "../services/scraper.js";
 import { formatDate } from "../utils/formatDate.js";
 
 // mode="result"  -> shown right after scraping ("Scraped Website Results")
 // mode="history" -> opened from History     ("Scraped Website Details")
 export default function Results({ mode = "result" }) {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const repeatRequest = useRef(null);
+  const [scrapingAgain, setScrapingAgain] = useState(false);
+  const [scrapeError, setScrapeError] = useState("");
 const [record, setRecord] = useState(null);
 const [loading, setLoading] = useState(true);
 const [error, setError] = useState("");
-const [tab, setTab] = useState("headings");
+const [tab, setTab] = useState(() => params.get("tab") === "products" ? "products" : "headings");
 const [sort, setSort] = useState("default");
 
 useEffect(() => {
   let active = true;
+  setScrapingAgain(false);
+  setScrapeError("");
 
   const loadRecord = async () => {
     try {
@@ -42,8 +49,31 @@ useEffect(() => {
 
   return () => {
     active = false;
+    repeatRequest.current = null;
   };
 }, [id]);
+
+  async function scrapeAgain() {
+    if (repeatRequest.current) return;
+    const request = scrapeWebsite(record.url);
+    repeatRequest.current = request;
+    setScrapingAgain(true);
+    setScrapeError("");
+    try {
+      const fresh = await request;
+      if (repeatRequest.current === request) {
+        setTab("products");
+        navigate(`/results/${fresh._id}?tab=products`);
+      }
+    } catch (failure) {
+      if (repeatRequest.current === request) setScrapeError(failure.message);
+    } finally {
+      if (repeatRequest.current === request) {
+        repeatRequest.current = null;
+        setScrapingAgain(false);
+      }
+    }
+  }
 
   const isHistory = mode === "history";
   const backTo = isHistory ? "/history" : "/";
@@ -193,7 +223,13 @@ if (error) {
         )}
         {tab === "products" && (
           products.length === 0 ? (
-            <p className="empty">No product details were available in this page’s HTML. Try a product listing or a product detail URL.</p>
+            <div className="empty">
+              <p>This saved result has no products. Scrape the URL again to check for current product listings.</p>
+              <button type="button" className="btn btn-primary" onClick={scrapeAgain} disabled={scrapingAgain}>
+                {scrapingAgain ? "Scraping again…" : "Scrape again"}
+              </button>
+              {scrapeError && <p className="error" role="alert">{scrapeError}</p>}
+            </div>
           ) : (
             <>
               <div className="products-bar">
