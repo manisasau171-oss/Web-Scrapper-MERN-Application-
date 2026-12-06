@@ -2,6 +2,8 @@
 
 CSE 3395 mini project. Sign in, scrape a public webpage, and review or delete the saved result from your account history. Results include the page title, headings, links and any product information available in the HTML.
 
+The React app, its Vite configuration, and its public assets are in `frontend/`. The Express API is in `backend/`. The root npm workspace installs the frontend dependencies and provides commands for running the two apps.
+
 ## Run locally
 
 Use Node.js 24 and npm. In the project directory:
@@ -19,7 +21,9 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 
 For local MongoDB, start your MongoDB service and use `mongodb://127.0.0.1:27017/webscraper`. For Atlas, add your development IP to the project's IP access list and give the application database user read/write access to `webscraper`. Both environment files are ignored by Git.
 
-Run `npm run dev:api` in one terminal and `npm run dev` in another. Open <http://localhost:5173>. Vite forwards requests for `/api` to the API on port 5000. To run the production build locally, use `npm run build`, then `npm start` and open <http://localhost:5000>.
+Run `npm run dev:api` in one terminal and `npm run dev` in another, both from the project root. Open <http://localhost:5173>. Leave `VITE_API_URL` blank in `frontend/.env` to let Vite forward `/api` requests to the local API on port 5000.
+
+For a local production build, run `npm run build`, then `npm start` and open <http://localhost:5000>. The generated files go in the root `dist/` folder used by Express locally and by the Render Static Site.
 
 ## Verify the project
 
