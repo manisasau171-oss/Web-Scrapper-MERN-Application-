@@ -38,7 +38,7 @@ To try the workflow manually, register and select the **books.toscrape.com** sam
 This project has two separate Render deployments.
 
 - **React frontend** on a [Render Static Site](https://webscraper-frontend-0n8k.onrender.com)
-- **Express backend** on a [Render Web Service](https://webscraper-mern-vum6.onrender.com/api/health), connected to MongoDB Atlas
+- **Express backend** on a [Render Web Service](https://webscraper-mern-vum6.onrender.com/), with a JSON status page that checks the MongoDB Atlas connection
 
 To reproduce the deployment in another Render workspace:
 
