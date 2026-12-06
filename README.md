@@ -35,14 +35,17 @@ To try the workflow manually, register and select the **books.toscrape.com** sam
 
 ## Deploy on Render and Atlas
 
-The included `render.yaml` builds React and deploys it alongside Express as one Render Web Service. The frontend calls `/api` on the same domain, so no separate frontend service or API hostname is needed.
+This project has two separate Render deployments.
 
-1. In Render, create a **Blueprint** from this GitHub repository. The Blueprint installs both packages, builds the React app, starts Express and uses `/api/health` as its health check. Render generates the JWT secret.
+- **React frontend** on a [Render Static Site](https://webscraper-frontend-0n8k.onrender.com)
+- **Express backend** on a [Render Web Service](https://webscraper-mern-vum6.onrender.com/api/health), connected to MongoDB Atlas
+
+To reproduce the deployment in another Render workspace:
+
+1. In Render, create a **Blueprint** from this GitHub repository. The included `render.yaml` deploys the two services, configures React Router rewrites, and sets the Express health check to `/api/health`. Render generates the JWT secret.
 2. In Atlas, use your existing `webscraper-cluster` or create a cluster. Use an application database user with read/write access to `webscraper`. In **Network Access**, add the outbound IP ranges shown for the Render service. If the service's first deploy runs before the allowlist is ready, retry after adding those ranges. [Render's Atlas connection guide](https://render.com/docs/connect-to-mongodb-atlas)
-3. Set `MONGODB_URI` in Render's environment using the Atlas Node.js connection string with `/webscraper` as the database path. Keep the connection string in Render's environment settings.
-4. Open your service's `onrender.com` URL. Check `/api/health`, then register, sign out, sign in, scrape the Books to Scrape sample, refresh History, view the saved record and delete it. In Atlas Data Explorer, the database is `webscraper` and the scrape collection is `scraped_data`.
-
-If hosting React separately, set `VITE_API_URL` to the Render service origin at frontend build time, set `CLIENT_ORIGIN` to the frontend origin in Render, and configure the frontend host to serve `index.html` for client-side routes.
+3. Set the backend's `MONGODB_URI` to the Atlas Node.js connection string with `/webscraper` as the database path. Set the backend's `CLIENT_ORIGIN` to the frontend's HTTPS origin and the frontend's `VITE_API_URL` to the backend's HTTPS origin. Update those origins after Render assigns the URLs if needed, then redeploy. Keep the database connection string in the backend environment.
+4. Check the backend's `/api/health` endpoint. Open the separate frontend URL, then register, sign out, sign in, scrape the Books to Scrape sample, refresh History, view the saved record and delete it. In Atlas Data Explorer, the database is `webscraper` and the scrape collection is `scraped_data`.
 
 ## API and collections
 

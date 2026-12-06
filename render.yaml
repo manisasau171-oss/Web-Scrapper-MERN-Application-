@@ -2,6 +2,7 @@ services:
   - type: web
     name: webscraper-mern
     runtime: node
+    region: singapore
     plan: free
     buildCommand: npm ci --include=dev && npm ci --prefix backend --omit=dev && npm run build
     startCommand: npm start
@@ -13,3 +14,19 @@ services:
         sync: false
       - key: JWT_SECRET
         generateValue: true
+      - key: CLIENT_ORIGIN
+        sync: false
+  - type: web
+    name: webscraper-frontend
+    runtime: static
+    buildCommand: npm ci --include=dev && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: NODE_VERSION
+        value: "24.19.0"
+      - key: VITE_API_URL
+        sync: false
