@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: webscraper-mern
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm ci --prefix backend --omit=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24.19.0"
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
