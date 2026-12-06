@@ -35,10 +35,12 @@ To try the workflow manually, register and select the **books.toscrape.com** sam
 
 ## Deploy on Render and Atlas
 
-This project has two separate Render deployments.
+The `Web_Scraper_Mern_Application` project in Render has two deployments in its **Production** environment.
 
-- **React frontend** on a [Render Static Site](https://webscraper-frontend-0n8k.onrender.com)
-- **Express backend** on a [Render Web Service](https://webscraper-mern-vum6.onrender.com/), with a JSON status page that checks the MongoDB Atlas connection
+| Render service | Type | Public URL | Dashboard |
+| --- | --- | --- | --- |
+| `Web_Scraper_Frontend` | React static site | [Open the web app](https://webscraper-frontend-0n8k.onrender.com/) | [Frontend service](https://dashboard.render.com/static/srv-dcaj5stg1s2s73bado20) |
+| `Web_Scraper_Backend` | Express web service | [Check backend status](https://webscraper-mern-vum6.onrender.com/) | [Backend service](https://dashboard.render.com/web/srv-dcaitbu7bikc73claqb0) |
 
 To reproduce the deployment in another Render workspace:
 
